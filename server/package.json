@@ -1,0 +1,28 @@
+{
+  "name": "xtreme-hardware-server",
+  "version": "1.0.0",
+  "description": "Backend API for Xtreme Hardware e-commerce site",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/index.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/index.js",
+    "seed": "node --disable-warning=ExperimentalWarning src/seed.js",
+    "seed:products": "node --disable-warning=ExperimentalWarning src/seedProducts.js",
+    "db:view": "node --disable-warning=ExperimentalWarning src/viewDb.js",
+    "images": "node --disable-warning=ExperimentalWarning src/generateProductImages.js",
+    "reset": "node --disable-warning=ExperimentalWarning src/reset.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.0",
+    "mysql2": "^3.11.0"
+  }
+}

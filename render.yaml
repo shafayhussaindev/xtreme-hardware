@@ -1,0 +1,40 @@
+# Render Blueprint for the Xtreme Hardware backend API.
+# Deploy: push this repo to GitHub, then in Render → "New +" → "Blueprint",
+# pick this repo. Render reads this file and provisions the service + disk.
+#
+# After it's live, set CLIENT_ORIGIN to your Vercel frontend URL (see README).
+services:
+  - type: web
+    name: xtreme-hardware-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      # Render injects PORT automatically; our config reads it.
+      - key: NODE_VERSION
+        value: "24"
+      - key: JWT_SECRET
+        generateValue: true # Render generates a strong secret
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      # Persistent disk locations (mounted below).
+      - key: DATA_DIR
+        value: /var/data
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      # Set this to your deployed frontend origin, e.g.
+      # https://your-app.vercel.app   (no trailing slash)
+      - key: CLIENT_ORIGIN
+        sync: false
+      # Default admin used by `npm run seed`. Change after first login!
+      - key: SEED_ADMIN_USERNAME
+        value: admin
+      - key: SEED_ADMIN_PASSWORD
+        sync: false # set your own strong password in the dashboard
+    disk:
+      name: xtreme-data
+      mountPath: /var/data
+      sizeGB: 1
