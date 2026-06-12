@@ -1,8 +1,13 @@
 # Render Blueprint for the Xtreme Hardware backend API.
 # Deploy: push this repo to GitHub, then in Render → "New +" → "Blueprint",
-# pick this repo. Render reads this file and provisions the service + disk.
+# pick this repo. Render reads this file and provisions the service.
 #
 # After it's live, set CLIENT_ORIGIN to your Vercel frontend URL (see README).
+#
+# NOTE: this is configured for Render's FREE tier, which uses EPHEMERAL
+# storage — the SQLite database and uploaded images reset on every
+# restart/redeploy. That's fine for a demo. To make data PERSIST, see the
+# commented "persistence" section at the bottom (requires a paid instance).
 services:
   - type: web
     name: xtreme-hardware-api
@@ -13,19 +18,13 @@ services:
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
-      # Render injects PORT automatically; our config reads it.
       - key: NODE_VERSION
         value: "24"
       - key: JWT_SECRET
         generateValue: true # Render generates a strong secret
       - key: JWT_EXPIRES_IN
         value: 7d
-      # Persistent disk locations (mounted below).
-      - key: DATA_DIR
-        value: /var/data
-      - key: UPLOAD_DIR
-        value: /var/data/uploads
-      # Set this to your deployed frontend origin, e.g.
+      # Set this to your deployed frontend origin after Vercel is live, e.g.
       # https://your-app.vercel.app   (no trailing slash)
       - key: CLIENT_ORIGIN
         sync: false
@@ -34,7 +33,18 @@ services:
         value: admin
       - key: SEED_ADMIN_PASSWORD
         sync: false # set your own strong password in the dashboard
-    disk:
-      name: xtreme-data
-      mountPath: /var/data
-      sizeGB: 1
+
+# ─── Optional: make data persist (requires a PAID instance) ───────────────
+# Free tier has no persistent disk. To keep the SQLite DB + uploads across
+# restarts/redeploys, change `plan: free` to `plan: starter` above, add these
+# env vars, and uncomment the disk block:
+#
+#   - key: DATA_DIR
+#     value: /var/data
+#   - key: UPLOAD_DIR
+#     value: /var/data/uploads
+#
+#    disk:
+#      name: xtreme-data
+#      mountPath: /var/data
+#      sizeGB: 1
